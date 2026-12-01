@@ -15,5 +15,5 @@
     el.innerHTML='<span class="n">'+n+'</span><span class="t">'+(open?d.title:(d?'locked':'soon'))+'</span>';
     grid.appendChild(el);
   }
-  document.getElementById('mode').innerHTML=preview?'Preview mode: all doors open. <a href="?unlock=off">Turn off</a>':'<a href="?unlock=all">Preview all doors</a>';
+  if(preview) document.getElementById('mode').innerHTML='Preview mode: all doors open. <a href="?unlock=off">Turn off</a>';
 })();
