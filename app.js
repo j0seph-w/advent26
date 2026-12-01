@@ -15,7 +15,5 @@
     el.innerHTML='<span class="n">'+n+'</span><span class="t">'+(open?d.title:(d?'locked':'soon'))+'</span>';
     grid.appendChild(el);
   }
-  // Admin link only when running locally (the admin needs admin_server.py).
-  if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) document.getElementById('admin').hidden=false;
   document.getElementById('mode').innerHTML=preview?'Preview mode: all doors open. <a href="?unlock=off">Turn off</a>':'<a href="?unlock=all">Preview all doors</a>';
 })();
