@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "advent",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["admin_server.py"],
+      "port": 8137
+    }
+  ]
+}

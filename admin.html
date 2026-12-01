@@ -1,0 +1,223 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f1b2d">
+<title>Advent 2026 · Admin</title><link rel="stylesheet" href="style.css">
+<style>
+.admin{max-width:1100px;margin:0 auto;padding:0 16px 32px;display:grid;gap:20px}
+@media (min-width:900px){.admin{grid-template-columns:1fr 380px;align-items:start}.panel{position:sticky;top:16px}}
+.admin .grid{margin:0;padding:0;max-width:none;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.admin .door{cursor:pointer;font:inherit;padding:6px;border-color:#2d4d7a}
+.admin .door .n{font-size:1.6rem}
+.admin .door .t{text-align:center;line-height:1.2;font-size:.66rem}
+.admin .door.empty{opacity:.5;border-style:dashed}
+.admin .door.unbuilt .t::after{content:" · not built";color:var(--red)}
+.admin .door.sel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,184,74,.3)}
+.admin .door:hover{transform:none}
+.panel{background:var(--card);border-radius:14px;padding:18px;border:2px solid #2d4d7a}
+.panel h2{margin:0 0 12px;font-size:1.3rem}
+.panel .empty-msg{color:var(--muted)}
+.f{margin:0 0 14px}
+.f label{display:block;font-weight:600;margin-bottom:5px;font-size:.9rem}
+.f input,.f select,.f textarea{width:100%;font:inherit;font-size:16px;padding:9px 10px;border-radius:8px;border:1px solid #3a5a8a;background:var(--bg);color:var(--text)}
+.f textarea{min-height:90px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+.f .help{color:var(--muted);font-size:.78rem;margin-top:4px}
+.f .err{color:#ff8a80;font-size:.82rem;margin-top:4px;font-weight:600}
+.f.bad input,.f.bad textarea{border-color:#ff8a80}
+.note{background:var(--bg);border-radius:8px;padding:10px 12px;color:var(--muted);font-size:.85rem;margin:0 0 14px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button.ghost{background:transparent;color:var(--text);border:1px solid #3a5a8a;border-radius:8px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;min-height:44px}
+button.danger{color:#ff8a80;border-color:#7a3a3a;margin-left:auto}
+button:disabled{opacity:.5;cursor:default}
+.status{min-height:1.4em;margin-top:10px;font-size:.88rem;color:var(--muted)}
+.status.ok{color:#8fd19e}.status.bad{color:#ff8a80}
+header .links a{color:var(--accent);margin:0 8px;font-size:.9rem}
+</style></head><body>
+<header><h1>🎄 Advent admin</h1><p class="links"><a href="index.html?unlock=all" target="_blank">Open calendar (preview mode)</a></p></header>
+<div class="admin">
+  <div class="grid" id="grid"></div>
+  <div class="panel" id="panel"><p class="empty-msg">Loading…</p></div>
+</div>
+<script src="days.js"></script>
+<script>
+(function(){
+  var days={};          // saved state, keyed by day number
+  (window.DAYS||[]).forEach(function(d){days[d.day]=JSON.parse(JSON.stringify(d));});
+  var games=[], sel=null, dirty=false;
+  var grid=document.getElementById('grid'), panel=document.getElementById('panel');
+
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function built(t){return games.some(function(g){return g.type===t;});}
+  function schema(t){return (window.GAME_FIELDS||{})[t];}
+  function pretty(t){return t.replace(/_/g,' ').replace(/^./,function(c){return c.toUpperCase();});}
+  function allTypes(){
+    var s={};games.forEach(function(g){s[g.type]=1;});
+    Object.keys(days).forEach(function(n){s[days[n].type]=1;});
+    return Object.keys(s).sort();
+  }
+
+  function drawGrid(){
+    grid.innerHTML='';
+    for(var n=1;n<=24;n++){(function(n){
+      var d=days[n], b=document.createElement('button');
+      b.type='button';
+      b.className='door'+(d?'':' empty')+(d&&!built(d.type)?' unbuilt':'')+(sel===n?' sel':'');
+      b.innerHTML='<span class="n">'+n+'</span><span class="t">'+(d?esc(d.title||pretty(d.type)):'empty')+'</span>';
+      b.title=d?d.type:'No game set';
+      b.onclick=function(){if(sel===n)return;if(dirty&&!confirm('Discard unsaved changes to day '+sel+'?'))return;select(n);};
+      grid.appendChild(b);
+    })(n);}
+  }
+
+  function select(n){sel=n;dirty=false;drawGrid();drawPanel();}
+
+  // ---- editor ----
+  var form; // {type, title, data} being edited
+  function drawPanel(){
+    var d=days[sel];
+    form={type:d?d.type:'',title:d?d.title||'':'',data:d&&d.data?JSON.parse(JSON.stringify(d.data)):{}};
+    render({});
+  }
+
+  function render(errors){
+    var d=days[sel], sc=schema(form.type), types=allTypes();
+    var h='<h2>Day '+sel+'</h2>';
+    h+='<div class="f"><label for="type">Game type</label><select id="type"><option value="">— No game —</option>';
+    types.forEach(function(t){h+='<option value="'+t+'"'+(t===form.type?' selected':'')+'>'+esc(pretty(t))+(built(t)?'':' (not built yet)')+'</option>';});
+    h+='<option value="__new">New type…</option></select></div>';
+    if(form.type){
+      h+=field({key:'title',label:'Door title',type:'text',required:true},form.title,errors.title);
+      if(sc){
+        sc.fields.forEach(function(f){h+=field(f,form.data[f.key],errors['data.'+f.key]);});
+      }else if(!built(form.type)){
+        h+='<div class="note">The '+esc(form.type)+' game isn’t built yet, so only the type and title can be set.'+
+          (d&&d.type===form.type&&d.data&&Object.keys(d.data).length?' Its existing settings will be kept.':'')+'</div>';
+      }else{
+        h+='<div class="note">This game has no settings form yet (add games/'+esc(form.type)+'.fields.js). Any existing settings will be kept.</div>';
+      }
+    }else if(d){
+      h+='<div class="note">Saving with no game will empty this door.</div>';
+    }
+    h+='<div class="actions"><button type="button" class="primary" id="save"'+(dirty?'':' disabled')+'>Save</button>';
+    if(form.type&&built(form.type)) h+='<button type="button" class="ghost" id="preview">'+(dirty?'Save & preview':'Preview')+'</button>';
+    if(d) h+='<button type="button" class="ghost danger" id="clear">Clear day</button>';
+    h+='</div><div class="status" id="status"></div>';
+    panel.innerHTML=h;
+
+    document.getElementById('type').onchange=function(){
+      var t=this.value;
+      if(t==='__new'){
+        t=(prompt('New game type (the file name it will have in /games, e.g. connections):')||'').trim().toLowerCase();
+        if(!/^[a-z0-9_]+$/.test(t)){if(t)alert('Use lowercase letters, digits and _ only.');render(errors);return;}
+      }
+      var old=form.type;
+      if(!form.title||form.title===pretty(old)||form.title===defaultTitle(old)) form.title=t?defaultTitle(t):'';
+      form.type=t;
+      // Keep the saved data if switching back to the saved type; otherwise start fresh.
+      form.data=(d&&d.type===t&&d.data)?JSON.parse(JSON.stringify(d.data)):{};
+      dirty=true;render({});
+    };
+    panel.querySelectorAll('[data-key]').forEach(function(el){
+      el.oninput=function(){
+        var k=el.getAttribute('data-key'),v=el.value;
+        if(el.hasAttribute('data-upper')){var p=el.selectionStart;v=v.toUpperCase();el.value=v;el.setSelectionRange(p,p);}
+        if(k==='title')form.title=v;else form.data[k]=v;
+        if(!dirty){dirty=true;var s=document.getElementById('save');s.disabled=false;var pv=document.getElementById('preview');if(pv)pv.textContent='Save & preview';}
+        var wrap=el.closest('.f');wrap.classList.remove('bad');var er=wrap.querySelector('.err');if(er)er.remove();
+      };
+    });
+    document.getElementById('save').onclick=function(){save();};
+    var pv=document.getElementById('preview');
+    if(pv)pv.onclick=function(){
+      var n=sel;
+      if(!dirty)return openPreview(n);
+      var w=window.open('about:blank','_blank'); // open now so the popup isn't blocked
+      save(function(ok){if(ok&&w)w.location='game.html?day='+n;else if(w)w.close();});
+    };
+    var cl=document.getElementById('clear');
+    if(cl)cl.onclick=function(){
+      if(!confirm('Clear day '+sel+'? The door will show as empty.'))return;
+      form={type:'',title:'',data:{}};save();
+    };
+  }
+  function openPreview(n){window.open('game.html?day='+n,'_blank');}
+  function defaultTitle(t){
+    if(!t)return '';
+    for(var n in days) if(days[n].type===t&&days[n].title) return days[n].title.replace(/\s*\(.*\)$/,'');
+    return pretty(t);
+  }
+
+  function field(f,val,err){
+    var id='f_'+f.key, v=esc(val), attrs=' id="'+id+'" data-key="'+f.key+'"'+(f.upper?' data-upper':'')+' autocomplete="off" spellcheck="'+(f.upper?'false':'true')+'"';
+    var input=f.type==='textarea'?'<textarea'+attrs+'>'+v+'</textarea>':'<input type="text"'+attrs+' value="'+v+'">';
+    return '<div class="f'+(err?' bad':'')+'"><label for="'+id+'">'+esc(f.label)+(f.required?' *':'')+'</label>'+input+
+      (err?'<div class="err">'+esc(err)+'</div>':'')+(f.help?'<div class="help">'+esc(f.help)+'</div>':'')+'</div>';
+  }
+
+  function validate(){
+    var e={}, sc=schema(form.type);
+    if(!form.type) return e;
+    if(!form.title.trim()) e.title='Give the door a title.';
+    if(sc){
+      sc.fields.forEach(function(f){if(f.required&&!String(form.data[f.key]||'').trim())e['data.'+f.key]=f.label+' is required.';});
+      var ve=sc.validate?sc.validate(form.data):{};
+      for(var k in ve) if(!e['data.'+k]) e['data.'+k]=ve[k];
+    }
+    return e;
+  }
+
+  function status(t,cls){var s=document.getElementById('status');if(s){s.textContent=t;s.className='status '+(cls||'');}}
+
+  function save(cb){
+    var errors=validate();
+    if(Object.keys(errors).length){render(errors);status('Fix the highlighted fields first.','bad');cb&&cb(false);return;}
+    var next=JSON.parse(JSON.stringify(days)), n=sel, prev=days[n];
+    if(!form.type){delete next[n];}
+    else{
+      var entry={};
+      if(prev) for(var k in prev) entry[k]=prev[k]; // keep any extra keys
+      entry.day=n;entry.type=form.type;entry.title=form.title.trim();
+      var sc=schema(form.type), data;
+      if(sc){
+        data=(prev&&prev.type===form.type&&prev.data)?JSON.parse(JSON.stringify(prev.data)):{};
+        sc.fields.forEach(function(f){var v=String(form.data[f.key]||'').trim();if(f.upper)v=v.toUpperCase();if(v)data[f.key]=v;else delete data[f.key];});
+      }else{
+        data=(prev&&prev.type===form.type)?prev.data:undefined;
+      }
+      if(data&&Object.keys(data).length)entry.data=data;else delete entry.data;
+      next[n]=entry;
+    }
+    var list=Object.keys(next).map(function(k){return next[k];}).sort(function(a,b){return a.day-b.day;});
+    var btn=document.getElementById('save');if(btn)btn.disabled=true;
+    status('Saving…');
+    fetch('api/days',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(list)})
+      .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;});})
+      .then(function(){
+        days=next;dirty=false;drawGrid();drawPanel();status('Saved to days.js ✓','ok');cb&&cb(true);
+      })
+      .catch(function(e){
+        if(btn)btn.disabled=false;
+        status('Couldn’t save: '+e.message+(e instanceof TypeError?' Is admin_server.py running?':''),'bad');cb&&cb(false);
+      });
+  }
+
+  window.addEventListener('beforeunload',function(e){if(dirty){e.preventDefault();e.returnValue='';}});
+
+  // ---- startup: list games, load their field files ----
+  fetch('api/games').then(function(r){if(!r.ok)throw new Error();return r.json();}).then(function(list){
+    games=list;
+    var pending=list.filter(function(g){return g.fields;});
+    var left=pending.length;
+    if(!left)return start();
+    pending.forEach(function(g){
+      var s=document.createElement('script');s.src='games/'+g.type+'.fields.js';
+      s.onload=s.onerror=function(){if(--left===0)start();};
+      document.body.appendChild(s);
+    });
+  }).catch(function(){
+    panel.innerHTML='<p class="empty-msg">The admin needs its server. Run <code>python3 admin_server.py</code> in the advent folder, then open <a href="http://localhost:8137/admin.html" style="color:var(--accent)">localhost:8137/admin.html</a>.</p>';
+  });
+  function start(){
+    drawGrid();
+    panel.innerHTML='<p class="empty-msg">Pick a door to set its game.</p>';
+  }
+})();
+</script></body></html>
