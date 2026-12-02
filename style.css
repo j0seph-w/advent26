@@ -116,3 +116,36 @@ button.primary{min-height:44px}
 .xw-lists li.active{background:var(--tile)}
 .xw-lists li.cross{background:rgba(42,69,107,.4)}
 .xw-lists li.filled span{opacity:.55}
+
+/* ---- TimeGuessr ---- */
+.tg-tabs{display:inline-flex;background:var(--card);border-radius:22px;padding:4px;margin:10px 0 8px;gap:4px}
+.tg-tabs button{border:0;background:transparent;color:var(--text);font-weight:700;padding:8px 18px;border-radius:18px;cursor:pointer;min-height:38px}
+.tg-tabs button.on{background:var(--accent);color:#1a1a1a}
+.tg-stage{position:relative;height:min(58dvh,440px);border-radius:12px;overflow:hidden;background:#0a1220}
+.tg-photo,.tg-map{position:absolute;inset:0}
+.tg-photo[hidden],.tg-map[hidden]{display:none}
+.tg-photo{overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.tg-photo:active{cursor:grabbing}
+.tg-photo img{width:100%;height:100%;object-fit:contain;transform-origin:0 0;pointer-events:none;display:block}
+.tg-zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.tg-zoom button{width:38px;height:38px;border-radius:8px;border:0;background:rgba(15,27,45,.8);color:var(--text);font-size:1.3rem;font-weight:700;cursor:pointer}
+.tg-tip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(15,27,45,.8);color:var(--text);font-size:.8rem;padding:5px 12px;border-radius:14px;pointer-events:none}
+.tg-err{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);padding:16px}
+.tg-map{background:#aad3df}
+.tg-pin{width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.tg-pin.guess{background:var(--red)}
+.tg-pin.answer{background:var(--green)}
+.tg-year{display:flex;align-items:center;justify-content:center;gap:16px;margin:12px 0 2px}
+.tg-year output{font-size:2rem;font-weight:800;min-width:4ch;color:var(--accent);font-variant-numeric:tabular-nums}
+.tg-step{width:40px;height:40px;border-radius:50%;border:2px solid #3a5a8a;background:transparent;color:var(--text);font-size:1.3rem;font-weight:700;cursor:pointer}
+.tg-slider{width:100%;accent-color:var(--accent);height:32px;margin:0}
+.tg-ends{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;margin-top:-4px}
+.tg-go{width:100%;margin-top:12px;border-radius:22px}
+.tg-go:disabled{opacity:.5;cursor:default}
+.tg-total{font-size:1rem;color:var(--muted)}
+.tg-total strong{font-size:2.2rem;color:var(--accent)}
+.tg-verdict{font-weight:700;margin:2px 0 10px}
+.tg-rows{display:flex;flex-direction:column;gap:6px;text-align:left}
+.tg-rows div{display:flex;justify-content:space-between;gap:10px;background:var(--tile);border-radius:8px;padding:8px 10px;font-size:.9rem}
+.tg-rows b{color:var(--accent);white-space:nowrap}
+.tg-place{font-weight:700;margin:12px 0 0}
