@@ -91,7 +91,7 @@ window.startGame=function(root,data,day){
 
   // ---------- Year slider ----------
   var slider=$('tg-slider');
-  slider.value=Math.round((MIN_Y+MAX_Y)/2);
+  slider.value=Math.min(MAX_Y,Math.max(MIN_Y,2026));
   function yr(){$('tg-yv').textContent=slider.value;}
   slider.oninput=yr;
   $('tg-dec').onclick=function(){slider.value=+slider.value-1;yr();};
