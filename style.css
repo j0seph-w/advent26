@@ -149,3 +149,34 @@ button.primary{min-height:44px}
 .tg-rows div{display:flex;justify-content:space-between;gap:10px;background:var(--tile);border-radius:8px;padding:8px 10px;font-size:.9rem}
 .tg-rows b{color:var(--accent);white-space:nowrap}
 .tg-place{font-weight:700;margin:12px 0 0}
+
+/* ---- Krillion ---- */
+.kr-big{font-size:2.4rem;margin:0}
+.kr-small{color:var(--muted);font-size:.85rem;line-height:1.5}
+.kr-small b{color:var(--accent)}
+.kr-wide{width:100%;margin-top:12px;border-radius:22px}
+.kr-dots{display:flex;gap:6px;justify-content:center;margin:10px 0}
+.kr-dots i{width:12px;height:12px;border-radius:50%;border:2px solid #3a5a8a}
+.kr-dots i.now{border-color:var(--accent)}
+.kr-dots i.hit{background:var(--accent);border-color:var(--accent)}
+.kr-dots i.miss{background:#3a5a8a}
+.kr-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:6px}
+.kr-time{height:8px;border-radius:4px;background:var(--tile);overflow:hidden}
+.kr-time div{height:100%;width:100%;background:var(--accent)}
+.kr-time div.low{background:var(--red)}
+.kr-secs{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;font-size:.9rem;margin-top:3px}
+.kr-q{font-size:1.3rem;line-height:1.3;margin:10px 0 14px}
+.kr-form{display:flex;gap:8px}
+.kr-form input{flex:1;min-width:0;font:inherit;font-size:18px;padding:10px 12px;border-radius:8px;border:2px solid #3a5a8a;background:var(--bg);color:var(--text)}
+.kr-form input:focus{outline:none;border-color:var(--accent)}
+.kr-form input.shake{animation:cx-shake .4s}
+.kr-link{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:.85rem;padding:10px}
+.kr-card p{margin:6px 0}
+.kr-tier{text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;color:var(--muted)}
+.kr-ans{font-size:1.3rem;font-weight:700}
+.kr-pts{font-size:2rem;font-weight:800;color:var(--accent)}
+.kr-rows{display:flex;flex-direction:column;gap:8px;text-align:left}
+.kr-rows>div{background:var(--tile);border-radius:8px;padding:8px 10px}
+.kr-rq{font-size:.8rem;color:var(--muted)}
+.kr-ra{display:flex;justify-content:space-between;gap:10px;font-weight:700;margin:2px 0}
+.kr-ra b{color:var(--accent)}

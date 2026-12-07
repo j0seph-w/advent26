@@ -147,7 +147,7 @@ header .links a{color:var(--accent);margin:0 8px;font-size:.9rem}
 
   function field(f,val,err){
     var id='f_'+f.key, v=esc(val), attrs=' id="'+id+'" data-key="'+f.key+'"'+(f.upper?' data-upper':'')+' autocomplete="off" spellcheck="'+(f.upper?'false':'true')+'"';
-    var input=f.type==='textarea'?'<textarea'+attrs+'>'+v+'</textarea>':'<input type="text"'+attrs+' value="'+v+'">';
+    var input=f.type==='textarea'?'<textarea'+attrs+(f.rows?' rows="'+f.rows+'" style="min-height:'+(f.rows*1.4)+'em"':'')+(f.placeholder?' placeholder="'+esc(f.placeholder)+'"':'')+'>'+v+'</textarea>':'<input type="text"'+attrs+' value="'+v+'">';
     return '<div class="f'+(err?' bad':'')+'"><label for="'+id+'">'+esc(f.label)+(f.required?' *':'')+'</label>'+input+
       (err?'<div class="err">'+esc(err)+'</div>':'')+(f.help?'<div class="help">'+esc(f.help)+'</div>':'')+'</div>';
   }
